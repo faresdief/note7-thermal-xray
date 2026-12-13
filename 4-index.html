@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#07090d" />
+<title>محاكاة حرارية تفاعلية — Samsung Galaxy Note 7</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg-main: #07090d;
+    --bg-card: #0e1219;
+    --bg-elevated: #141a24;
+    --bg-input: #0b0e14;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.38);   /* control edge: 3.4:1 on #0e1219, was 0.16 at 1.5:1 */
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #9aa9bd;
+    --accent-blue: #38bdf8;
+    --accent-cyan: #22d3ee;
+    --accent-green: #22c55e;
+    --accent-amber: #f59e0b;
+    --accent-orange: #f97316;
+    --accent-red: #ef4444;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 14px 14px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 12px 14px;
+  }
+
+  .brand-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .brand-title {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .device-pill {
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--accent-blue);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .brand-sub {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn:hover {
+    background: #1c2533;
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--accent-blue);
+    color: #e0f2fe;
+  }
+
+  .btn.cool-btn {
+    background: rgba(34, 211, 238, 0.13);
+    border-color: rgba(34, 211, 238, 0.5);    /* 3.4:1 on the card, was 2.5:1 */
+    color: #a5f3fc;
+  }
+
+  .btn.pulse-btn {
+    background: rgba(249, 115, 22, 0.15);
+    border-color: rgba(249, 115, 22, 0.62);   /* 3.2:1 on the card, was 2.6:1 */
+    color: #fed7aa;
+  }
+
+  .canvas-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .canvas-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 4px 8px;
+    flex-wrap: wrap;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .mode-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .mode-tab.active {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  }
+
+  .canvas-hint {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    height: 270px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: #06080c;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  canvas#simCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .callout-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    max-width: 340px;
+    background: rgba(11, 16, 26, 0.92);
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.18), 0 8px 24px rgba(0, 0, 0, 0.55);
+    border-radius: 10px;
+    padding: 8px 12px;
+    pointer-events: none;
+    z-index: 4;
+    transition: border-color 0.2s ease;
+  }
+
+  .callout-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #e0f2fe;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .callout-temp {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--accent-cyan);
+  }
+
+  .callout-desc {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .telemetry-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .tele-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 4px;
+    min-height: 70px;
+  }
+
+  .tele-label {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .tele-val {
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+
+  .status-normal {
+    color: #86efac;
+    background: rgba(34, 197, 94, 0.14);
+    border-color: rgba(34, 197, 94, 0.35);
+  }
+
+  .status-warm {
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.15);
+    border-color: rgba(245, 158, 11, 0.38);
+  }
+
+  .status-high {
+    color: #fdba74;
+    background: rgba(249, 115, 22, 0.16);
+    border-color: rgba(249, 115, 22, 0.42);
+  }
+
+  .status-critical {
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.5);
+  }
+
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .panel-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .panel-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .slider-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.875rem;
+  }
+
+  .slider-readout {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--accent-blue);
+    font-size: 0.9rem;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(to left, #22c55e 0%, #eab308 38%, #f97316 70%, #ef4444 100%);
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* the outline:none above outranks the shared :where(...) focus rule, so the
+     slider never showed a ring: spell its focus style out here */
+  input[type="range"]:focus-visible {
+    outline: 3px solid #7dd3fc;
+    outline-offset: 6px;
+    border-radius: 999px;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #e0f2fe;
+    border: 2px solid #0284c7;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+    cursor: pointer;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #e0f2fe;
+    border: 2px solid #0284c7;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+    cursor: pointer;
+  }
+
+  .cooling-seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .seg-btn {
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text-secondary);
+    transition: all 0.15s ease;
+  }
+
+  .seg-btn.active-on {
+    background: #bae6fd;
+    color: #082f49;
+  }
+
+  .seg-btn.active-off {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fecaca;
+  }
+
+  .loads-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .load-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);   /* was --border-subtle, 1.3:1 */
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 0.875rem;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .load-chip.enabled {
+    background: rgba(56, 189, 248, 0.11);
+    border-color: rgba(56, 189, 248, 0.45);
+    color: #f0f9ff;
+  }
+
+  .load-chip input {
+    accent-color: var(--accent-blue);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
+  .chip-watt {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .scenario-row {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .scenario-btn {
+    border: 1px solid var(--border-strong);   /* was --border-subtle, 1.3:1 */
+    background: var(--bg-input);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .scenario-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+
+  .scenario-btn.danger {
+    border-color: rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+  }
+
+  .threshold-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: 0.875rem;
+  }
+
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .spark-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: center;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+  }
+
+  canvas#sparkCanvas {
+    width: 100%;
+    height: 44px;
+    display: block;
+  }
+
+  .spark-stats {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  .diag-body {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .diag-body.open {
+    display: flex;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .metric-item {
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+  }
+
+  .metric-k {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .metric-v {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-top: 2px;
+  }
+
+  .log-list {
+    max-height: 120px;
+    overflow-y: auto;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .log-entry.warn { color: #fcd34d; }
+  .log-entry.crit { color: #f87171; font-weight: 700; }
+  .log-entry.info { color: #7dd3fc; }
+
+  .error-banner {
+    display: none;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    color: #fecaca;
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 520px) {
+    .stage-wrap {
+      height: 235px;
+    }
+    .loads-grid {
+      grid-template-columns: 1fr;
+    }
+    .callout-badge {
+      max-width: 245px;
+      padding: 6px 9px;
+    }
+  }
+
+  /* ================= v3: accessibility and bug-fix overrides ================= */
+  .skip-link {
+    position: absolute;
+    right: 12px;
+    top: -80px;
+    z-index: 99;
+    background: #141a24;
+    color: #f1f5f9;
+    padding: 12px 16px;
+    border-radius: 0 0 10px 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border: 1px solid #38bdf8;
+  }
+  .skip-link:focus { top: 0; }
+
+  :where(button, a, input, [tabindex]):focus-visible {
+    outline: 3px solid #7dd3fc;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px rgba(125, 211, 252, 0.3);
+  }
+
+  h1, h2 { margin: 0; font-weight: 700; }
+  h1 { font-size: 1.06rem; letter-spacing: -0.01em; }
+  h2 { font-size: 0.95rem; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  .btn, .mode-tab, .seg-btn, .scenario-btn, .step-btn, .comp-chip { min-height: 44px; }
+  .btn { padding: 10px 14px; }
+  .mode-tab { padding: 10px 12px; }
+  .seg-btn { padding: 12px 14px; }
+  .scenario-btn { padding: 10px 12px; }
+  .step-btn { width: 44px; height: 44px; flex: 0 0 44px; font-size: 1.05rem; line-height: 1; }
+  .load-chip { min-height: 52px; padding: 8px 12px; }
+  .load-chip input[type="checkbox"] { width: 22px; height: 22px; }
+
+  input[type="range"] {
+    height: 44px;
+    background: transparent;
+    padding: 0;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(to left, #22c55e 0%, #eab308 38%, #f97316 70%, #ef4444 100%);
+  }
+  input[type="range"]::-webkit-slider-thumb { margin-top: -6px; width: 24px; height: 24px; }
+  input[type="range"]::-moz-range-track {
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(to left, #22c55e 0%, #eab308 38%, #f97316 70%, #ef4444 100%);
+  }
+  input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; }
+
+  .stage-wrap { touch-action: pan-y; }
+
+  .callout-badge {
+    position: static;
+    max-width: none;
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: rgba(11, 16, 26, 0.92);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    box-shadow: none;
+    pointer-events: auto;
+  }
+  .callout-title { justify-content: flex-start; gap: 10px; }
+  .callout-temp { margin-inline-start: auto; }
+
+  .comp-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .comp-chip {
+    flex: 1 1 30%;
+    min-width: 104px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-input);
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .comp-chip .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #ffffff; flex: none;
+  }
+  .comp-chip[aria-pressed="true"] {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--accent-blue);
+    color: #e0f2fe;
+  }
+  .comp-chip[aria-pressed="true"] .dot { background: var(--accent-blue); }
+
+  .scenario-btn[aria-pressed="true"] {
+    border-color: var(--accent-blue);
+    background: rgba(56, 189, 248, 0.16);
+    color: #e0f2fe;
+  }
+  .scenario-btn.danger[aria-pressed="true"] {
+    border-color: var(--accent-red);
+    background: rgba(239, 68, 68, 0.2);
+    color: #fecaca;
+  }
+
+  .num { direction: ltr; unicode-bidi: isolate; }
+  .num-inline { direction: ltr; unicode-bidi: isolate; font-family: var(--font-mono); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+    .btn:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#simCanvas">تخطَّ إلى المحاكاة</a>
+<main class="app-shell" id="appRoot">
+  <div class="error-banner" id="errorBanner" role="alert"></div>
+
+  <header class="top-bar">
+    <div class="brand-group">
+      <div class="brand-title">
+        <h1>محاكاة المكونات الداخلية والحرارة</h1>
+        <span class="device-pill">Galaxy Note 7</span>
+      </div>
+      <div class="brand-sub">انقر على النقاط البيضاء أو اضغط مطولاً على البطارية لتطبيق ضغط ميكانيكي</div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn cool-btn" id="coolBtn">❄️ تبريد</button>
+      <button type="button" class="btn pulse-btn" id="pulseBtn">⚡ نبضة إجهاد</button>
+      <button type="button" class="btn" id="soundBtn" aria-pressed="false">🔇 الصوت: متوقف</button>
+      <button type="button" class="btn" id="resetBtn">↺ إعادة ضبط</button>
+    </div>
+  </header>
+
+  <section class="canvas-card">
+    <div class="canvas-header">
+      <div class="mode-switch" role="group" aria-label="وضع التصميم الهندسي">
+        <button type="button" class="mode-tab active" id="designOrigBtn" aria-pressed="true">تصميم Note 7 الأصلي</button>
+        <button type="button" class="mode-tab" id="designSafeBtn" aria-pressed="false">تباعد بطارية محسّن <bdi dir="ltr">+2mm</bdi></button>
+      </div>
+      <span class="canvas-hint" id="simClockLabel">الزمن: 00:00 | الحمل: 2.1W</span>
+    </div>
+
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="simCanvas" role="img" aria-label="مخطط أشعة سينية لهاتف Galaxy Note 7"></canvas>
+    </div>
+
+    <div class="callout-badge" id="calloutBadge">
+      <div class="callout-title">
+        <span id="calloutName">المعالج: Exynos 8890</span>
+        <span class="callout-temp num" id="calloutTemp" dir="ltr">38.0 °C</span>
+      </div>
+      <div class="callout-desc" id="calloutDesc">نواة ثمانية بدقة 14nm — استجابة حرارية فورية</div>
+    </div>
+
+    <div class="comp-row" role="group" aria-label="اختيار المكوّن" id="compRow">
+      <button type="button" class="comp-chip" data-comp="soc" aria-pressed="true"><span class="dot"></span>المعالج</button>
+      <button type="button" class="comp-chip" data-comp="battery" aria-pressed="false"><span class="dot"></span>البطارية</button>
+      <button type="button" class="comp-chip" data-comp="pipe" aria-pressed="false"><span class="dot"></span>التبريد</button>
+      <button type="button" class="comp-chip" data-comp="spen" aria-pressed="false"><span class="dot"></span>قلم S-Pen</button>
+      <button type="button" class="comp-chip" data-comp="pmic" aria-pressed="false"><span class="dot"></span>دائرة الشحن</button>
+    </div>
+  </section>
+
+  <section class="telemetry-strip">
+    <div class="tele-box">
+      <span class="tele-label">الحرارة</span>
+      <span class="tele-val num" id="mainTempReadout" dir="ltr">38.0 °C</span>
+    </div>
+    <div class="tele-box">
+      <span class="tele-label">المكون المحدد</span>
+      <span class="tele-val" id="selectedCompLabel" style="font-size:0.9rem;">المعالج</span>
+    </div>
+    <div class="tele-box">
+      <span class="tele-label">الحالة</span>
+      <span class="status-pill status-normal" id="statusBadge" role="status" aria-live="polite">طبيعي</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="slider-header">
+      <span class="panel-title">درجة الحرارة الأساسية</span>
+      <span class="slider-readout num" id="sliderReadout" dir="ltr">38 °C</span>
+    </div>
+    <input type="range" id="tempSlider" min="25" max="165" step="0.5" value="38" aria-label="درجة الحرارة" aria-describedby="sliderReadout" />
+
+    <div class="panel-title" style="margin-top:4px;">نظام التبريد</div>
+    <div class="cooling-seg">
+      <button type="button" class="seg-btn" id="coolOffBtn" aria-pressed="false">متوقف</button>
+      <button type="button" class="seg-btn active-on" id="coolOnBtn" aria-pressed="true">نشط</button>
+    </div>
+
+    <div class="threshold-box">
+      <span>عتبة الانفجار الحراري للبطارية (Thermal Rupture)</span>
+      <div class="stepper">
+        <button type="button" class="step-btn" id="threshMinus" aria-label="تقليل عتبة الانفجار الحراري">−</button>
+        <strong id="threshVal" class="num" dir="ltr" style="font-family:var(--font-mono);">135 °C</strong>
+        <button type="button" class="step-btn" id="threshPlus" aria-label="زيادة عتبة الانفجار الحراري">+</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title-row">
+      <span class="panel-title">خيارات التشغيل والأحمال (قابلة للدمج)</span>
+      <span id="combinedLoadSummary" style="font-family:var(--font-mono);font-size:0.875rem;color:var(--accent-cyan);">إجمالي الحمل: 2.1W (×1.00)</span>
+    </div>
+    <div class="loads-grid">
+      <label class="load-chip" id="chip-charge">
+        <span><input type="checkbox" id="loadCharge" /> شحن سريع 15W</span>
+        <span class="chip-watt num" dir="ltr">+15.0W</span>
+      </label>
+      <label class="load-chip" id="chip-gaming">
+        <span><input type="checkbox" id="loadGaming" /> ألعاب ثقيلة (3D)</span>
+        <span class="chip-watt num" dir="ltr">+6.4W</span>
+      </label>
+      <label class="load-chip" id="chip-corner">
+        <span><input type="checkbox" id="loadCorner" /> ضغط زاوية البطارية</span>
+        <span class="chip-watt">إجهاد ميكانيكي</span>
+      </label>
+      <label class="load-chip" id="chip-radio">
+        <span><input type="checkbox" id="loadRadio" /> سطوع أقصى + شبكة 4G</span>
+        <span class="chip-watt num" dir="ltr">+2.8W</span>
+      </label>
+    </div>
+
+    <div class="panel-title" style="margin-top:2px;">سيناريوهات سريعة</div>
+    <div class="scenario-row">
+      <button type="button" class="scenario-btn" data-scenario="idle" aria-pressed="false">خامل</button>
+      <button type="button" class="scenario-btn" data-scenario="gaming" aria-pressed="false">ألعاب ثقيلة</button>
+      <button type="button" class="scenario-btn" data-scenario="charge" aria-pressed="false">شحن 15W</button>
+      <button type="button" class="scenario-btn" data-scenario="combo" aria-pressed="false">شحن + ألعاب</button>
+      <button type="button" class="scenario-btn" data-scenario="crush" aria-pressed="false">ضغط زاوية البطارية</button>
+      <button type="button" class="scenario-btn danger" data-scenario="runaway" aria-pressed="false">هروب حراري / انفجار</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title-row">
+      <span class="panel-title">منحنى الحرارة اللحظي (Sparkline)</span>
+      <button type="button" class="btn" id="toggleDiagBtn" aria-expanded="false" aria-controls="diagBody">📊 لوحة التشخيص والسجل</button>
+    </div>
+
+    <div class="spark-row">
+      <canvas id="sparkCanvas"></canvas>
+      <div class="spark-stats" id="sparkStats">
+        <div>الذروة: 38.0°C</div>
+        <div>المعدل: +0.0°C/s</div>
+      </div>
+    </div>
+
+    <div class="diag-body" id="diagBody">
+      <div class="metrics-grid">
+        <div class="metric-item">
+          <div class="metric-k">سلامة العازل الداخلي (Separator)</div>
+          <div class="metric-v num" id="diagSep" dir="ltr">100.0%</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-k">إجهاد الزاوية وضغط الخلية</div>
+          <div class="metric-v num" id="diagStress" dir="ltr">0% | 1.0 bar</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-k">كفاءة أنبوب التبريد (Heatpipe)</div>
+          <div class="metric-v num" id="diagPipe" dir="ltr">94%</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-k">تردد المعالج / الاختناق الحراري</div>
+          <div class="metric-v" id="diagThrottle">100% (لا يوجد)</div>
+        </div>
+      </div>
+      <div class="log-list" id="eventLog" role="log" aria-live="polite" aria-label="سجل الأحداث"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const errorBanner = document.getElementById("errorBanner");
+  function showError(msg) {
+    if (!errorBanner) return;
+    errorBanner.style.display = "block";
+    errorBanner.textContent = "تنبيه تشغيل: " + msg;
+  }
+
+  window.addEventListener("error", function (ev) {
+    showError(ev.message || "حدث خطأ غير متوقع في المحاكاة.");
+  });
+
+  const canvas = document.getElementById("simCanvas");
+  const ctx = canvas.getContext("2d");
+  const sparkCanvas = document.getElementById("sparkCanvas");
+  const sparkCtx = sparkCanvas.getContext("2d");
+  const stageWrap = document.getElementById("stageWrap");
+  const reduceMotionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function prefersReducedMotion() {
+    return !!(reduceMotionQuery && reduceMotionQuery.matches);
+  }
+
+  if (!ctx || !sparkCtx) {
+    showError("تعذر تهيئة سياق الرسم Canvas.");
+    return;
+  }
+
+  const COMPONENTS = [
+    {
+      id: "soc",
+      shortName: "المعالج",
+      fullName: "المعالج: Exynos 8890",
+      desc: "نواة ثمانية 14nm — يبدأ تقليل التردد تلقائياً عند تجاوز 68 °C",
+      nx: 0.27,
+      ny: 0.34,
+      tempOffset: 6.5
+    },
+    {
+      id: "battery",
+      shortName: "البطارية",
+      fullName: "البطارية: Li-Ion 3500mAh",
+      desc: "خلية ليثيوم عالية الكثافة — حساسة للضغط الميكانيكي والهروب الحراري",
+      nx: 0.63,
+      ny: 0.33,
+      tempOffset: -1.5
+    },
+    {
+      id: "pipe",
+      shortName: "التبريد",
+      fullName: "أنبوب التبريد النحاسي",
+      desc: "ينقل الحرارة من المعالج والهيكل إلى منطقة التبديد الحراري",
+      nx: 0.45,
+      ny: 0.22,
+      tempOffset: -2.0
+    },
+    {
+      id: "spen",
+      shortName: "قلم S-Pen",
+      fullName: "قلم S-Pen + ملف الاستشعار",
+      desc: "مجوف سفلي يلامس حافة البطارية — يزداد تأثره مع انتفاخ الخلية",
+      nx: 0.64,
+      ny: 0.78,
+      tempOffset: -5.0
+    },
+    {
+      id: "pmic",
+      shortName: "دائرة الشحن",
+      fullName: "منفذ USB-C ودائرة PMIC",
+      desc: "تنظيم جهد الشحن السريع 15W — ترتفع حرارتها أثناء الشحن المتواصل",
+      nx: 0.24,
+      ny: 0.74,
+      tempOffset: 2.0
+    }
+  ];
+
+  const state = {
+    baseTemp: 38.0,
+    displayTemp: 38.0,
+    prevDisplayTemp: 38.0,
+    tempRate: 0,
+    coolingOn: true,
+    safeDesign: false,
+    explosionThreshold: 135.0,
+    selectedId: "soc",
+    simTime: 0,
+    separatorIntegrity: 100.0,
+    cornerStress: 0.0,
+    swellFactor: 0.0,
+    exploded: false,
+    explosionTimer: 0,
+    screenShake: 0,
+    flashAlpha: 0,
+    manualPressing: false,
+    manualPressPos: { x: 0.65, y: 0.35 },
+    soundEnabled: false,
+    throttleLogged: false,
+    loads: {
+      charge: false,
+      gaming: false,
+      corner: false,
+      radio: false
+    },
+    history: [],
+    particles: [],
+    shrapnel: [],
+    logs: []
+  };
+
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!state.soundEnabled) return null;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function playExplosionSound() {
+    const ac = ensureAudio();
+    if (!ac) return;
+    try {
+      const now = ac.currentTime;
+      const duration = 1.15;
+      const bufferSize = Math.floor(ac.sampleRate * duration);
+      const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        const env = Math.pow(1 - i / bufferSize, 2.2);
+        data[i] = (Math.random() * 2 - 1) * env;
+      }
+      const noise = ac.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ac.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(520, now);
+      filter.frequency.exponentialRampToValueAtTime(55, now + duration);
+
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ac.destination);
+      noise.start(now);
+    } catch (_) {}
+  }
+
+  function playPulseSound() {
+    const ac = ensureAudio();
+    if (!ac) return;
+    try {
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(140, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.18);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.19);
+    } catch (_) {}
+  }
+
+  function addLog(text, level) {
+    const sec = Math.floor(state.simTime);
+    const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+    const ss = String(sec % 60).padStart(2, "0");
+    const prefix = `[${mm}:${ss}] `;
+    if (state.logs.length > 0 && state.logs[0].rawText === text && state.logs[0].sec === sec) return;
+    state.logs.unshift({ text: prefix + text, rawText: text, sec: sec, level: level || "info" });
+    if (state.logs.length > 35) state.logs.pop();
+    renderLogs();
+  }
+
+  function renderLogs() {
+    const logEl = document.getElementById("eventLog");
+    if (!logEl) return;
+    if (state.logs.length === 0) {
+      logEl.innerHTML = '<div class="log-entry info">جاهز للمحاكاة — جرّب تغيير الحرارة أو الضغط على البطارية.</div>';
+      return;
+    }
+    logEl.innerHTML = state.logs
+      .map((item) => `<div class="log-entry ${item.level}">${withLtrUnits(item.text)}</div>`)
+      .join("");
+  }
+
+  function withLtrUnits(text) {
+    return escapeHtml(text).replace(/(\d+(?:\.\d+)?\s*°C)/g, '<bdi dir="ltr">$1</bdi>');
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function computeLoadMetrics() {
+    let watts = 2.1;
+    let mult = 1.0;
+    let stressBonus = 0;
+
+    if (state.loads.charge) {
+      watts += 15.0;
+      mult += 0.22;
+      stressBonus += 8;
+    }
+    if (state.loads.gaming) {
+      watts += 6.4;
+      mult += 0.28;
+      stressBonus += 6;
+    }
+    if (state.loads.corner) {
+      stressBonus += state.safeDesign ? 12 : 34;
+      mult += state.safeDesign ? 0.04 : 0.14;
+    }
+    if (state.loads.radio) {
+      watts += 2.8;
+      mult += 0.09;
+    }
+
+    const clearanceFactor = state.safeDesign ? 0.45 : 1.0;
+    return { watts, mult, stressBonus, clearanceFactor };
+  }
+
+  function getComponentTemp(compId) {
+    const base = state.displayTemp;
+    if (compId === "soc") {
+      const gameBoost = state.loads.gaming ? 11.5 : 0;
+      const coolRelief = state.coolingOn ? -5.5 : 3.5;
+      return Math.max(22, base + 6.5 + gameBoost + coolRelief);
+    }
+    if (compId === "battery") {
+      const chargeBoost = state.loads.charge ? 7.5 : 0;
+      const cornerBoost = (state.cornerStress / 100) * 14.0;
+      const swellBoost = state.swellFactor * 16.0;
+      return Math.max(22, base - 1.5 + chargeBoost + cornerBoost + swellBoost);
+    }
+    if (compId === "pipe") {
+      const coolEff = state.coolingOn ? -2.0 : 4.5;
+      return Math.max(22, base + coolEff);
+    }
+    if (compId === "spen") {
+      return Math.max(22, base - 5.0 + state.swellFactor * 7.5);
+    }
+    if (compId === "pmic") {
+      const chargeHeat = state.loads.charge ? 12.0 : 0;
+      return Math.max(22, base + 2.0 + chargeHeat);
+    }
+    return base;
+  }
+
+  function getThermalStatus(temp) {
+    if (state.exploded) {
+      return { label: "انفجار حراري", cls: "status-critical", color: "#ef4444" };
+    }
+    if (temp >= state.explosionThreshold * 0.92 || state.separatorIntegrity <= 20) {
+      return { label: "خطر انفجار وشيك", cls: "status-critical", color: "#ef4444" };
+    }
+    if (temp >= 92) {
+      return { label: "هروب حراري", cls: "status-critical", color: "#f87171" };
+    }
+    if (state.separatorIntegrity <= 55) {
+      return { label: "تلف في الخلية", cls: "status-high", color: "#f97316" };
+    }
+    if (temp >= 68) {
+      return { label: "حرارة مرتفعة", cls: "status-high", color: "#f97316" };
+    }
+    if (temp >= 48) {
+      return { label: "دافئ / إجهاد", cls: "status-warm", color: "#f59e0b" };
+    }
+    return { label: "طبيعي", cls: "status-normal", color: "#22c55e" };
+  }
+
+  function triggerExplosion() {
+    if (state.exploded) return;
+    state.exploded = true;
+    state.explosionTimer = 0;
+    state.screenShake = prefersReducedMotion() ? 0 : 18;
+    state.flashAlpha = prefersReducedMotion() ? 0 : 0.85;
+    state.separatorIntegrity = 0;
+    state.swellFactor = 1.0;
+    playExplosionSound();
+    addLog("انفجار حراري وتمزق خلية البطارية بسبب تجاوز العتبة والضغط الداخلي!", "crit");
+
+    const w = canvas.clientWidth || 640;
+    const h = canvas.clientHeight || 240;
+    const bx = w * 0.63;
+    const by = h * 0.36;
+
+    for (let i = 0; i < (prefersReducedMotion() ? 0 : 42); i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 45 + Math.random() * 190;
+      state.shrapnel.push({
+        x: bx,
+        y: by,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 35,
+        size: 3 + Math.random() * 5,
+        rot: Math.random() * Math.PI,
+        vRot: (Math.random() - 0.5) * 12,
+        life: 1.0,
+        color: i % 2 === 0 ? "#fb923c" : "#ef4444"
+      });
+    }
+
+    for (let i = 0; i < (prefersReducedMotion() ? 0 : 36); i++) {
+      state.particles.push({
+        type: "smoke",
+        x: bx + (Math.random() - 0.5) * 40,
+        y: by + (Math.random() - 0.5) * 24,
+        vx: (Math.random() - 0.5) * 45,
+        vy: -25 - Math.random() * 65,
+        r: 7 + Math.random() * 14,
+        alpha: 0.72,
+        life: 1.4 + Math.random() * 1.2
+      });
+    }
+  }
+
+  function spawnParticles(dt) {
+    if (prefersReducedMotion()) return;
+    const w = canvas.clientWidth || 640;
+    const h = canvas.clientHeight || 240;
+    const bx = w * 0.63;
+    const by = h * 0.36;
+
+    const batTemp = getComponentTemp("battery");
+    if (batTemp >= 75 || state.cornerStress > 45 || state.exploded) {
+      const rate = state.exploded ? 22 : batTemp >= 105 ? 12 : 4;
+      if (Math.random() < Math.min(1, rate * dt)) {
+        state.particles.push({
+          type: "smoke",
+          x: bx + (Math.random() - 0.5) * 65,
+          y: by + (Math.random() - 0.5) * 30,
+          vx: (Math.random() - 0.5) * 28,
+          vy: -18 - Math.random() * 42,
+          r: 5 + Math.random() * 9,
+          alpha: state.exploded ? 0.65 : 0.38,
+          life: 0.9 + Math.random() * 0.9
+        });
+      }
+    }
+
+    if ((state.cornerStress > 65 && !state.safeDesign) || state.exploded) {
+      if (Math.random() < 0.45) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 30 + Math.random() * 95;
+        state.particles.push({
+          type: "spark",
+          x: bx + (Math.random() - 0.5) * 30,
+          y: by - 12 + (Math.random() - 0.5) * 16,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: 2,
+          alpha: 1,
+          life: 0.25 + Math.random() * 0.25
+        });
+      }
+    }
+  }
+
+  function updateSimulation(dt) {
+    const clampedDt = Math.min(dt, 0.08);
+    state.simTime += clampedDt;
+
+    const metrics = computeLoadMetrics();
+    const prevTemp = state.displayTemp;
+
+    let targetTemp = state.baseTemp;
+    if (state.loads.gaming) targetTemp += state.coolingOn ? 7.5 : 14.0;
+    if (state.loads.charge) targetTemp += state.coolingOn ? 4.5 : 9.5;
+    if (state.loads.radio) targetTemp += state.coolingOn ? 2.0 : 4.5;
+    if (state.loads.corner) targetTemp += (state.coolingOn ? 4.0 : 8.5) * metrics.clearanceFactor;
+    if (state.manualPressing) targetTemp += 9.0 * metrics.clearanceFactor;
+
+    if (state.separatorIntegrity < 85 && !state.exploded) {
+      const runawayHeat = ((100 - state.separatorIntegrity) / 100) * (state.coolingOn ? 18 : 34);
+      targetTemp += runawayHeat;
+    }
+
+    if (state.exploded) {
+      state.explosionTimer += clampedDt;
+      targetTemp = Math.max(36, state.baseTemp * Math.exp(-state.explosionTimer * 0.16) + 28);
+    }
+
+    const rateGain = state.coolingOn ? 3.2 : 2.1;
+    state.displayTemp += (targetTemp - state.displayTemp) * Math.min(1, rateGain * clampedDt);
+    state.displayTemp = Math.max(22, Math.min(185, state.displayTemp));
+    state.tempRate = (state.displayTemp - prevTemp) / Math.max(0.001, clampedDt);
+
+    let targetStress = 0;
+    if (state.loads.corner) targetStress += state.safeDesign ? 24 : 58;
+    if (state.manualPressing) targetStress += state.safeDesign ? 32 : 76;
+    if (state.displayTemp > 85) targetStress += ((state.displayTemp - 85) / 80) * 45 * metrics.clearanceFactor;
+    if (state.exploded) targetStress = 100;
+
+    state.cornerStress += (targetStress - state.cornerStress) * Math.min(1, 5.0 * clampedDt);
+    state.cornerStress = Math.max(0, Math.min(100, state.cornerStress));
+
+    if (!state.exploded) {
+      let wearPerSec = 0;
+      if (state.displayTemp > 78) {
+        wearPerSec += ((state.displayTemp - 78) / 20) * (state.coolingOn ? 1.4 : 2.8);
+      }
+      if (state.cornerStress > 40) {
+        wearPerSec += ((state.cornerStress - 40) / 25) * (state.safeDesign ? 0.6 : 2.2);
+      }
+      if (wearPerSec > 0) {
+        state.separatorIntegrity = Math.max(0, state.separatorIntegrity - wearPerSec * clampedDt);
+      } else if (state.displayTemp < 46 && state.cornerStress < 15) {
+        state.separatorIntegrity = Math.min(100, state.separatorIntegrity + 1.8 * clampedDt);
+      }
+    }
+
+    const heatSwell = Math.max(0, (getComponentTemp("battery") - 52) / 95);
+    const stressSwell = (state.cornerStress / 100) * 0.45 * metrics.clearanceFactor;
+    const damageSwell = ((100 - state.separatorIntegrity) / 100) * 0.45;
+    const targetSwell = state.exploded
+      ? Math.max(0.25, 1.0 - state.explosionTimer * 0.08)
+      : Math.min(1.0, heatSwell + stressSwell + damageSwell);
+    state.swellFactor += (targetSwell - state.swellFactor) * Math.min(1, 4.0 * clampedDt);
+
+    const batTemp = getComponentTemp("battery");
+    if (!state.exploded && (batTemp >= state.explosionThreshold || state.separatorIntegrity <= 0.5)) {
+      triggerExplosion();
+    }
+
+    if (state.screenShake > 0) {
+      state.screenShake = Math.max(0, state.screenShake - 28 * clampedDt);
+    }
+    if (state.flashAlpha > 0) {
+      state.flashAlpha = Math.max(0, state.flashAlpha - 1.6 * clampedDt);
+    }
+
+    spawnParticles(clampedDt);
+
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.life -= clampedDt;
+      p.x += p.vx * clampedDt;
+      p.y += p.vy * clampedDt;
+      if (p.type === "smoke") {
+        p.r += 10 * clampedDt;
+      } else {
+        p.vy += 190 * clampedDt;
+      }
+      if (p.life <= 0) state.particles.splice(i, 1);
+    }
+
+    for (let i = state.shrapnel.length - 1; i >= 0; i--) {
+      const s = state.shrapnel[i];
+      s.life -= clampedDt * 0.9;
+      s.x += s.vx * clampedDt;
+      s.y += s.vy * clampedDt;
+      s.vy += 260 * clampedDt;
+      s.rot += s.vRot * clampedDt;
+      if (s.life <= 0) state.shrapnel.splice(i, 1);
+    }
+
+    state.history.push(state.displayTemp);
+    if (state.history.length > 90) state.history.shift();
+
+    if (state.displayTemp >= 68 && !state.throttleLogged) {
+      state.throttleLogged = true;
+      addLog("تجاوز المعالج عتبة 68 °C — تفعيل الاختناق الحراري لحماية الدوائر.", "warn");
+    } else if (state.displayTemp < 64 && state.throttleLogged) {
+      state.throttleLogged = false;
+    }
+  }
+
+  function resizeCanvases() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(280, Math.round(rect.width));
+    const h = Math.max(180, Math.round(rect.height));
+
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const sRect = sparkCanvas.getBoundingClientRect();
+    const sw = Math.max(120, Math.floor(sRect.width));
+    const sh = Math.max(36, Math.floor(sRect.height));
+    if (sparkCanvas.width !== Math.floor(sw * dpr) || sparkCanvas.height !== Math.floor(sh * dpr)) {
+      sparkCanvas.width = Math.floor(sw * dpr);
+      sparkCanvas.height = Math.floor(sh * dpr);
+    }
+    sparkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function drawPhoneXRay() {
+    const w = canvas.clientWidth || 640;
+    const h = canvas.clientHeight || 240;
+
+    ctx.save();
+    ctx.fillStyle = "#06080c";
+    ctx.fillRect(0, 0, w, h);
+
+    if (state.screenShake > 0.1) {
+      const sx = (Math.random() - 0.5) * state.screenShake;
+      const sy = (Math.random() - 0.5) * state.screenShake;
+      ctx.translate(sx, sy);
+    }
+
+    const padX = Math.max(14, w * 0.04);
+    const padY = Math.max(12, h * 0.07);
+    const phoneW = w - padX * 2;
+    const phoneH = h - padY * 2;
+
+    const status = getThermalStatus(state.displayTemp);
+    ctx.strokeStyle = state.exploded ? "#ef4444" : "rgba(148, 163, 184, 0.35)";
+    ctx.lineWidth = 2.2;
+    roundRect(ctx, padX, padY, phoneW, phoneH, 20);
+    ctx.stroke();
+
+    const innerX = padX + 7;
+    const innerY = padY + 7;
+    const innerW = phoneW - 14;
+    const innerH = phoneH - 14;
+    ctx.fillStyle = "#0b0f17";
+    roundRect(ctx, innerX, innerY, innerW, innerH, 15);
+    ctx.fill();
+
+    // Camera module on left (horizontal view)
+    const camX = innerX + innerW * 0.11;
+    const camY = innerY + innerH * 0.25;
+    const camR = Math.min(innerW, innerH) * 0.085;
+    ctx.fillStyle = "#111827";
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(camX, camY, camR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#0284c7";
+    ctx.beginPath();
+    ctx.arc(camX, camY, camR * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Logic board & Exynos 8890 SoC
+    const boardX = innerX + innerW * 0.18;
+    const boardY = innerY + innerH * 0.14;
+    const boardW = innerW * 0.24;
+    const boardH = innerH * 0.56;
+    ctx.fillStyle = "#0f241c";
+    ctx.strokeStyle = "rgba(34, 197, 94, 0.35)";
+    ctx.lineWidth = 1.2;
+    roundRect(ctx, boardX, boardY, boardW, boardH, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    const socTemp = getComponentTemp("soc");
+    const socX = boardX + boardW * 0.24;
+    const socY = boardY + boardH * 0.24;
+    const socW = boardW * 0.52;
+    const socH = boardH * 0.44;
+    ctx.fillStyle = socTemp >= 70 ? "rgba(249, 115, 22, 0.28)" : "rgba(56, 189, 248, 0.18)";
+    ctx.strokeStyle = socTemp >= 70 ? "#f97316" : "#38bdf8";
+    ctx.lineWidth = 1.6;
+    roundRect(ctx, socX, socY, socW, socH, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.textAlign = "center";
+    const socLabel = "Exynos 8890";
+    let socFont = 11;
+    ctx.font = "bold " + socFont + "px monospace";
+    while (socFont > 8 && ctx.measureText(socLabel).width > socW - 6) {
+      socFont -= 1;
+      ctx.font = "bold " + socFont + "px monospace";
+    }
+    if (ctx.measureText(socLabel).width > socW - 6) {
+      ctx.fillText("Exynos", socX + socW / 2, socY + socH / 2 - 2);
+      ctx.fillText("8890", socX + socW / 2, socY + socH / 2 + socFont);
+    } else {
+      ctx.fillText(socLabel, socX + socW / 2, socY + socH / 2 + 3);
+    }
+
+    // PMIC & USB-C area bottom-left
+    const pmicX = innerX + innerW * 0.16;
+    const pmicY = innerY + innerH * 0.75;
+    const pmicW = innerW * 0.22;
+    const pmicH = innerH * 0.17;
+    ctx.fillStyle = state.loads.charge ? "rgba(245, 158, 11, 0.24)" : "#161d2b";
+    ctx.strokeStyle = state.loads.charge ? "#f59e0b" : "rgba(148, 163, 184, 0.3)";
+    roundRect(ctx, pmicX, pmicY, pmicW, pmicH, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Copper heatpipe
+    const pipeStartX = socX + socW;
+    const pipeStartY = socY + socH * 0.3;
+    const pipeMidX = innerX + innerW * 0.46;
+    const pipeEndX = innerX + innerW * 0.86;
+    const pipeEndY = innerY + innerH * 0.22;
+
+    ctx.save();
+    ctx.strokeStyle = state.coolingOn ? "#f59e0b" : "#78350f";
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(pipeStartX, pipeStartY);
+    ctx.lineTo(pipeMidX, pipeStartY);
+    ctx.lineTo(pipeEndX, pipeEndY);
+    ctx.stroke();
+
+    if (state.coolingOn && !state.exploded) {
+      const flowOffset = prefersReducedMotion() ? 0 : (state.simTime * 55) % 18;
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 13]);
+      ctx.lineDashOffset = -flowOffset;
+      ctx.beginPath();
+      ctx.moveTo(pipeStartX, pipeStartY);
+      ctx.lineTo(pipeMidX, pipeStartY);
+      ctx.lineTo(pipeEndX, pipeEndY);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Battery pack (3500mAh) with swell & rupture / clearance comparison
+    const clearanceShrink = state.safeDesign ? 5 : 0;
+    const swellPx = state.swellFactor * (state.safeDesign ? 3 : 8);
+    const batX = innerX + innerW * 0.45 + clearanceShrink * 0.5;
+    const batY = innerY + innerH * 0.14 - swellPx * 0.5 + clearanceShrink * 0.5;
+    const batW = innerW * 0.45 - clearanceShrink;
+    const batH = innerH * 0.48 + swellPx - clearanceShrink;
+
+    const batGrad = ctx.createLinearGradient(batX, batY, batX + batW, batY + batH);
+    if (state.exploded) {
+      batGrad.addColorStop(0, "rgba(239, 68, 68, 0.45)");
+      batGrad.addColorStop(1, "rgba(127, 29, 29, 0.55)");
+    } else if (state.swellFactor > 0.45) {
+      batGrad.addColorStop(0, "rgba(249, 115, 22, 0.34)");
+      batGrad.addColorStop(1, "rgba(239, 68, 68, 0.30)");
+    } else {
+      batGrad.addColorStop(0, "rgba(245, 158, 11, 0.25)");
+      batGrad.addColorStop(1, "rgba(217, 119, 6, 0.18)");
+    }
+
+    ctx.fillStyle = batGrad;
+    ctx.strokeStyle = state.exploded ? "#ef4444" : state.swellFactor > 0.35 ? "#fb923c" : "#f59e0b";
+    ctx.lineWidth = 2;
+    roundRect(ctx, batX, batY, batW, batH, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Separator integrity indicator line inside battery
+    const sepRatio = Math.max(0.05, state.separatorIntegrity / 100);
+    ctx.strokeStyle = sepRatio > 0.5 ? "rgba(56, 189, 248, 0.55)" : "rgba(239, 68, 68, 0.85)";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(batX + 10, batY + batH * 0.5);
+    ctx.lineTo(batX + batW - 10, batY + batH * 0.5);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+    ctx.shadowBlur = 4;
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#fef3c7";
+    ctx.font = "bold 11px monospace";
+    ctx.fillText(
+      state.exploded ? "RUPTURED CELL" : "Li-Ion 3500mAh",
+      batX + batW / 2,
+      batY + batH * 0.42
+    );
+    ctx.fillStyle = sepRatio > 0.5 ? "#93c5fd" : "#fca5a5";
+    ctx.font = "10px monospace";
+    ctx.fillText(
+      `Separator: ${state.separatorIntegrity.toFixed(0)}%`,
+      batX + batW / 2,
+      batY + batH * 0.82
+    );
+    ctx.restore();
+
+    // S-Pen slot at bottom
+    const penX = innerX + innerW * 0.44;
+    const penY = innerY + innerH * 0.74;
+    const penW = innerW * 0.46;
+    const penH = innerH * 0.14;
+    ctx.fillStyle = "#1e293b";
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.4)";
+    roundRect(ctx, penX, penY, penW, penH, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "10px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("S-Pen", penX + penW / 2, penY + penH / 2 + 3.5);
+
+    // Interactive white callout dots
+    for (const comp of COMPONENTS) {
+      const cx = w * comp.nx;
+      const cy = h * comp.ny;
+      const isSelected = state.selectedId === comp.id;
+
+      ctx.save();
+      if (isSelected) {
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        const ringPulse = prefersReducedMotion() ? 0 : Math.sin(state.simTime * 7) * 2;
+        ctx.arc(cx, cy, 11 + ringPulse, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = isSelected ? "#38bdf8" : "#ffffff";
+      ctx.beginPath();
+      ctx.arc(cx, cy, isSelected ? 6.5 : 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Smoke & spark particles
+    for (const p of state.particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha * (p.life / 1.2)));
+      if (p.type === "smoke") {
+        ctx.fillStyle = state.exploded ? "#475569" : "#94a3b8";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Explosion shrapnel
+    for (const s of state.shrapnel) {
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.rot);
+      ctx.globalAlpha = Math.max(0, s.life);
+      ctx.fillStyle = s.color;
+      ctx.fillRect(-s.size / 2, -s.size / 2, s.size, s.size * 0.65);
+      ctx.restore();
+    }
+
+    // Explosion flash overlay
+    if (state.flashAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(251, 146, 60, ${state.flashAlpha})`;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
+    if (state.exploded) {
+      ctx.save();
+      const line1 = "تمزق البطارية";
+      const line2 = "اضغط (تبريد) أو (إعادة ضبط)";
+      ctx.font = "bold 13px sans-serif";
+      const textW = Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width);
+      const boxW = Math.min(w - 16, textW + 28);
+      const boxH = 52;
+      const boxX = (w - boxW) / 2;
+      const boxY = h * 0.5 - boxH / 2;
+      ctx.fillStyle = "rgba(127, 29, 29, 0.88)";
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, boxX, boxY, boxW, boxH, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#fef2f2";
+      ctx.textAlign = "center";
+      ctx.fillText(line1, w / 2, boxY + 21);
+      ctx.font = "12px sans-serif";
+      ctx.fillText(line2, w / 2, boxY + 39);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawSparkline() {
+    const w = sparkCanvas.clientWidth || 300;
+    const h = sparkCanvas.clientHeight || 44;
+    sparkCtx.clearRect(0, 0, w, h);
+
+    sparkCtx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+    sparkCtx.lineWidth = 1;
+    sparkCtx.beginPath();
+    sparkCtx.moveTo(0, h * 0.5);
+    sparkCtx.lineTo(w, h * 0.5);
+    sparkCtx.stroke();
+
+    if (state.history.length < 2) return;
+
+    const minT = 20;
+    const maxT = 175;
+    sparkCtx.strokeStyle = "#38bdf8";
+    sparkCtx.lineWidth = 2;
+    sparkCtx.beginPath();
+
+    for (let i = 0; i < state.history.length; i++) {
+      const x = (i / (state.history.length - 1)) * (w - 6) + 3;
+      const norm = Math.max(0, Math.min(1, (state.history[i] - minT) / (maxT - minT)));
+      const y = h - 5 - norm * (h - 10);
+      if (i === 0) sparkCtx.moveTo(x, y);
+      else sparkCtx.lineTo(x, y);
+    }
+    sparkCtx.stroke();
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+    c.beginPath();
+    c.moveTo(x + radius, y);
+    c.arcTo(x + w, y, x + w, y + h, radius);
+    c.arcTo(x + w, y + h, x, y + h, radius);
+    c.arcTo(x, y + h, x, y, radius);
+    c.arcTo(x, y, x + w, y, radius);
+    c.closePath();
+  }
+
+  function syncUI() {
+    const metrics = computeLoadMetrics();
+    const status = getThermalStatus(state.displayTemp);
+    const activeComp = COMPONENTS.find((c) => c.id === state.selectedId) || COMPONENTS[0];
+    const compTemp = getComponentTemp(activeComp.id);
+
+    document.getElementById("mainTempReadout").textContent = state.displayTemp.toFixed(1) + " °C";
+    document.getElementById("sliderReadout").textContent = Math.round(state.baseTemp) + " °C";
+    document.getElementById("selectedCompLabel").textContent = activeComp.shortName;
+
+    const badge = document.getElementById("statusBadge");
+    if (badge.textContent !== status.label) badge.textContent = status.label;
+    const badgeCls = "status-pill " + status.cls;
+    if (badge.className !== badgeCls) badge.className = badgeCls;
+
+    const canvasLabel = "مخطط الهاتف من الداخل. المكوّن المحدد: " + activeComp.shortName +
+      " عند " + compTemp.toFixed(1) + " درجة. حالة النظام: " + status.label + ".";
+    if (state.lastCanvasLabel !== canvasLabel) {
+      state.lastCanvasLabel = canvasLabel;
+      canvas.setAttribute("aria-label", canvasLabel);
+    }
+
+    document.getElementById("calloutName").textContent = activeComp.fullName;
+    document.getElementById("calloutTemp").textContent = compTemp.toFixed(1) + " °C";
+    document.getElementById("calloutDesc").innerHTML = withLtrUnits(activeComp.desc);
+
+    const coolOffBtn = document.getElementById("coolOffBtn");
+    const coolOnBtn = document.getElementById("coolOnBtn");
+    coolOffBtn.className = "seg-btn" + (!state.coolingOn ? " active-off" : "");
+    coolOnBtn.className = "seg-btn" + (state.coolingOn ? " active-on" : "");
+    coolOffBtn.setAttribute("aria-pressed", state.coolingOn ? "false" : "true");
+    coolOnBtn.setAttribute("aria-pressed", state.coolingOn ? "true" : "false");
+
+    const origBtn = document.getElementById("designOrigBtn");
+    const safeBtn = document.getElementById("designSafeBtn");
+    origBtn.className = "mode-tab" + (!state.safeDesign ? " active" : "");
+    safeBtn.className = "mode-tab" + (state.safeDesign ? " active" : "");
+    origBtn.setAttribute("aria-pressed", state.safeDesign ? "false" : "true");
+    safeBtn.setAttribute("aria-pressed", state.safeDesign ? "true" : "false");
+
+    document.getElementById("threshVal").textContent = Math.round(state.explosionThreshold) + " °C";
+    document.getElementById("combinedLoadSummary").innerHTML =
+      'إجمالي الحمل: <bdi dir="ltr">' + metrics.watts.toFixed(1) + 'W</bdi> (<bdi dir="ltr">×' +
+      metrics.mult.toFixed(2) + '</bdi>)';
+
+    const sec = Math.floor(state.simTime);
+    const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+    const ss = String(sec % 60).padStart(2, "0");
+    document.getElementById("simClockLabel").textContent =
+      `الزمن: ${mm}:${ss} | الحمل: ${metrics.watts.toFixed(1)}W`;
+
+    const peak = state.history.length ? Math.max(...state.history) : state.displayTemp;
+    const rateSign = state.tempRate >= 0 ? "+" : "";
+    document.getElementById("sparkStats").innerHTML =
+      '<div>الذروة: <bdi dir="ltr">' + peak.toFixed(1) + '°C</bdi></div><div>المعدل: <bdi dir="ltr">' +
+      rateSign + state.tempRate.toFixed(1) + '°C/s</bdi></div>';
+
+    const barVal = (1.0 + state.swellFactor * 2.4).toFixed(1);
+    const throttlePct = state.displayTemp > 68
+      ? Math.max(45, Math.round(100 - (state.displayTemp - 68) * 0.65))
+      : 100;
+    const pipeEff = state.coolingOn
+      ? Math.max(40, Math.round(96 - Math.max(0, state.displayTemp - 65) * 0.5))
+      : 12;
+
+    document.getElementById("diagSep").textContent = state.separatorIntegrity.toFixed(1) + "%";
+    document.getElementById("diagStress").textContent =
+      `${Math.round(state.cornerStress)}% | ${barVal} bar`;
+    document.getElementById("diagPipe").textContent = pipeEff + "%";
+    document.getElementById("diagThrottle").textContent =
+      throttlePct < 100 ? `${throttlePct}% (اختناق حراري)` : "100% (لا يوجد)";
+  }
+
+  // Controls & Event Listeners
+  const tempSlider = document.getElementById("tempSlider");
+  tempSlider.addEventListener("input", function () {
+    state.baseTemp = parseFloat(this.value) || 38;
+    if (state.exploded && state.baseTemp < state.explosionThreshold - 15) {
+      state.exploded = false;
+      addLog("تم خفض الحرارة وعودة الخلية إلى حالة مستقرة نسبياً.", "info");
+    }
+  });
+
+  document.getElementById("coolOnBtn").addEventListener("click", function () {
+    state.coolingOn = true;
+    addLog("تم تفعيل نظام التبريد النشط.", "info");
+  });
+
+  document.getElementById("coolOffBtn").addEventListener("click", function () {
+    state.coolingOn = false;
+    addLog("تم إيقاف نظام التبريد.", "warn");
+  });
+
+  document.getElementById("designOrigBtn").addEventListener("click", function () {
+    state.safeDesign = false;
+    addLog("التبديل إلى تصميم Note 7 الأصلي (مساحة تمدد محدودة).", "warn");
+  });
+
+  document.getElementById("designSafeBtn").addEventListener("click", function () {
+    state.safeDesign = true;
+    addLog("التبديل إلى تصميم محسن (+2mm تباعد بطارية لتقليل الضغط).", "info");
+  });
+
+  document.getElementById("threshMinus").addEventListener("click", function () {
+    state.explosionThreshold = Math.max(105, state.explosionThreshold - 5);
+  });
+
+  document.getElementById("threshPlus").addEventListener("click", function () {
+    state.explosionThreshold = Math.min(165, state.explosionThreshold + 5);
+  });
+
+  const loadConfigs = [
+    { id: "loadCharge", chip: "chip-charge", key: "charge", label: "شحن سريع 15W" },
+    { id: "loadGaming", chip: "chip-gaming", key: "gaming", label: "ألعاب ثقيلة (3D)" },
+    { id: "loadCorner", chip: "chip-corner", key: "corner", label: "ضغط زاوية البطارية" },
+    { id: "loadRadio", chip: "chip-radio", key: "radio", label: "سطوع أقصى + شبكة 4G" }
+  ];
+
+  loadConfigs.forEach((cfg) => {
+    const el = document.getElementById(cfg.id);
+    const chip = document.getElementById(cfg.chip);
+    el.addEventListener("change", function () {
+      state.loads[cfg.key] = !!el.checked;
+      chip.classList.toggle("enabled", !!el.checked);
+      setScenarioPressed(null);
+      addLog(`${el.checked ? "تفعيل" : "إيقاف"}: ${cfg.label}`, el.checked ? "warn" : "info");
+    });
+  });
+
+  function applyLoadsState(newLoads, newTemp, scenarioName) {
+    Object.keys(state.loads).forEach((k) => {
+      state.loads[k] = !!newLoads[k];
+    });
+    loadConfigs.forEach((cfg) => {
+      const el = document.getElementById(cfg.id);
+      const chip = document.getElementById(cfg.chip);
+      el.checked = state.loads[cfg.key];
+      chip.classList.toggle("enabled", state.loads[cfg.key]);
+    });
+    if (typeof newTemp === "number") {
+      state.baseTemp = newTemp;
+      tempSlider.value = String(newTemp);
+    }
+    addLog("تطبيق السيناريو: " + scenarioName, "info");
+  }
+
+  const scenarioButtons = Array.prototype.slice.call(document.querySelectorAll(".scenario-btn"));
+
+  function setScenarioPressed(sc) {
+    scenarioButtons.forEach(function (b) {
+      const on = b.getAttribute("data-scenario") === sc;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  scenarioButtons.forEach((btn) => {
+    btn.addEventListener("click", function () {
+      const sc = btn.getAttribute("data-scenario");
+      setScenarioPressed(sc);
+      if (sc === "idle") {
+        state.exploded = false;
+        applyLoadsState({ charge: false, gaming: false, corner: false, radio: false }, 34, "خامل");
+      } else if (sc === "gaming") {
+        applyLoadsState({ charge: false, gaming: true, corner: false, radio: true }, 62, "ألعاب ثقيلة");
+      } else if (sc === "charge") {
+        applyLoadsState({ charge: true, gaming: false, corner: false, radio: false }, 54, "شحن 15W");
+      } else if (sc === "combo") {
+        applyLoadsState({ charge: true, gaming: true, corner: false, radio: true }, 78, "شحن + ألعاب");
+      } else if (sc === "crush") {
+        applyLoadsState({ charge: false, gaming: false, corner: true, radio: false }, 68, "ضغط زاوية البطارية");
+      } else if (sc === "runaway") {
+        state.exploded = false;
+        state.separatorIntegrity = Math.min(state.separatorIntegrity, 32);
+        applyLoadsState({ charge: true, gaming: true, corner: true, radio: true }, state.explosionThreshold + 6, "هروب حراري / انفجار");
+      }
+    });
+  });
+
+  document.getElementById("coolBtn").addEventListener("click", function () {
+    const wasExploded = state.exploded;
+    state.exploded = false;
+    state.explosionTimer = 0;
+    state.baseTemp = 28.0;
+    state.displayTemp = Math.min(state.displayTemp, 34);
+    tempSlider.value = "28";
+    state.coolingOn = true;
+    state.cornerStress = Math.max(0, state.cornerStress - 40);
+    state.separatorIntegrity = wasExploded
+      ? 100
+      : Math.min(100, state.separatorIntegrity + 25);
+    state.swellFactor = 0;
+    state.screenShake = 0;
+    state.flashAlpha = 0;
+    state.particles = [];
+    state.shrapnel = [];
+    state.throttleLogged = false;
+    addLog("تنفيذ تبريد سريع وتفريغ حراري للبطارية.", "info");
+  });
+
+  document.getElementById("pulseBtn").addEventListener("click", function () {
+    playPulseSound();
+    state.displayTemp = Math.min(180, state.displayTemp + 14);
+    state.cornerStress = Math.min(100, state.cornerStress + (state.safeDesign ? 12 : 28));
+    state.screenShake = Math.max(state.screenShake, 6);
+    addLog("إطلاق نبضة إجهاد حرارية وميكانيكية لحظية!", "warn");
+  });
+
+  const soundBtn = document.getElementById("soundBtn");
+  soundBtn.addEventListener("click", function () {
+    state.soundEnabled = !state.soundEnabled;
+    soundBtn.textContent = state.soundEnabled ? "🔊 الصوت: مفعل" : "🔇 الصوت: متوقف";
+    soundBtn.classList.toggle("active", state.soundEnabled);
+    if (state.soundEnabled) ensureAudio();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    state.baseTemp = 38.0;
+    state.displayTemp = 38.0;
+    tempSlider.value = "38";
+    state.coolingOn = true;
+    state.safeDesign = false;
+    state.explosionThreshold = 135.0;
+    state.selectedId = "soc";
+    state.simTime = 0;
+    state.separatorIntegrity = 100.0;
+    state.cornerStress = 0.0;
+    state.swellFactor = 0.0;
+    state.exploded = false;
+    state.explosionTimer = 0;
+    state.screenShake = 0;
+    state.flashAlpha = 0;
+    state.particles = [];
+    state.shrapnel = [];
+    state.history = [];
+    state.logs = [];
+    state.manualPressing = false;
+    state.throttleLogged = false;
+    applyLoadsState({ charge: false, gaming: false, corner: false, radio: false }, 38, "إعادة ضبط كاملة");
+    setScenarioPressed(null);
+    syncComponentChips();
+    renderLogs();
+  });
+
+  const diagBody = document.getElementById("diagBody");
+  const toggleDiagBtn = document.getElementById("toggleDiagBtn");
+  toggleDiagBtn.addEventListener("click", function () {
+    const open = diagBody.classList.toggle("open");
+    toggleDiagBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+
+  // Canvas pointer interaction: select component dot or press battery area
+  function getPointerNormalized(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+    const y = Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(1, rect.height)));
+    return { x, y };
+  }
+
+  const compChips = Array.prototype.slice.call(document.querySelectorAll(".comp-chip"));
+
+  function syncComponentChips() {
+    compChips.forEach(function (chip) {
+      const on = chip.getAttribute("data-comp") === state.selectedId;
+      chip.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function selectComponent(id, announce) {
+    if (!id) return;
+    const changed = state.selectedId !== id;
+    state.selectedId = id;
+    syncComponentChips();
+    if (changed && announce) {
+      const comp = COMPONENTS.filter(function (c) { return c.id === id; })[0];
+      if (comp) addLog("تحديد المكون: " + comp.fullName, "info");
+    }
+  }
+
+  compChips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      selectComponent(chip.getAttribute("data-comp"), true);
+    });
+  });
+
+  function releasePress() {
+    state.manualPressing = false;
+  }
+
+  canvas.addEventListener("pointerdown", function (ev) {
+    if (ev.button !== undefined && ev.button !== 0) return;
+    if (state.soundEnabled) ensureAudio();
+    const pos = getPointerNormalized(ev.clientX, ev.clientY);
+
+    let closest = null;
+    let bestDist = 0.085;
+    for (const comp of COMPONENTS) {
+      const dx = pos.x - comp.nx;
+      const dy = pos.y - comp.ny;
+      const d = Math.hypot(dx, dy);
+      if (d < bestDist) {
+        bestDist = d;
+        closest = comp;
+      }
+    }
+
+    if (closest) {
+      selectComponent(closest.id, true);
+      return;
+    }
+
+    if (pos.x >= 0.43 && pos.x <= 0.92 && pos.y >= 0.12 && pos.y <= 0.68) {
+      state.manualPressing = true;
+      state.manualPressPos = pos;
+      selectComponent("battery", false);
+      addLog("ضغط يدوي مباشر على البطارية!", "warn");
+    }
+  });
+
+  window.addEventListener("pointermove", function (ev) {
+    if (!state.manualPressing) return;
+    state.manualPressPos = getPointerNormalized(ev.clientX, ev.clientY);
+  });
+
+  window.addEventListener("pointerup", releasePress);
+  window.addEventListener("pointercancel", releasePress);
+  window.addEventListener("blur", releasePress);
+  canvas.addEventListener("pointerleave", function (ev) {
+    if (ev.pointerType === "touch") releasePress();
+  });
+
+  window.addEventListener("resize", resizeCanvases);
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(resizeCanvases);
+    ro.observe(stageWrap);
+    ro.observe(sparkCanvas);
+  }
+
+  resizeCanvases();
+  renderLogs();
+
+  let lastTs = performance.now();
+  function frame(now) {
+    const dt = (now - lastTs) / 1000;
+    lastTs = now;
+    try {
+      updateSimulation(dt);
+      drawPhoneXRay();
+      drawSparkline();
+      syncUI();
+    } catch (err) {
+      showError(err && err.message ? err.message : "خطأ أثناء تحديث الإطار.");
+    }
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
