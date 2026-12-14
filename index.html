@@ -804,6 +804,99 @@
     }
     .btn:active { transform: none; }
   }
+  /* ================= v6: grouped controls + last-change line ================= */
+  .grp-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+  .grp-title .grp-en,
+  .mini-title .grp-en {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-blue);
+  }
+  .mini-title {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 0 0 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+  .grp-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+  }
+  details.panel.grp { display: block; }
+  details.panel.grp > summary.grp-title {
+    cursor: pointer;
+    list-style: none;
+    min-height: 44px;
+    align-items: center;
+    padding: 2px 0;
+  }
+  details.panel.grp > summary.grp-title::-webkit-details-marker { display: none; }
+  details.panel.grp > summary.grp-title::after {
+    content: "\25BE";
+    margin-inline-start: auto;
+    font-size: 1rem;
+    color: var(--text-secondary);
+    transition: transform 0.15s ease;
+  }
+  details.panel.grp[open] > summary.grp-title::after { transform: rotate(180deg); }
+  details.panel.grp > summary.grp-title:focus-visible {
+    outline: 3px solid #7dd3fc;
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+  .comp-head {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 10px 0 0;
+  }
+  .last-change {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 8px 0 0;
+    padding: 6px 10px;
+    border: 1px solid var(--border-subtle);
+    border-inline-start: 3px solid var(--accent-cyan);
+    border-radius: var(--radius-sm);
+    background: var(--bg-input);
+    font-size: 0.875rem;
+    color: var(--text-primary);
+  }
+  .last-change .lc-key {
+    color: var(--text-secondary);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    padding: 0 6px;
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+  .last-change .lc-val { font-weight: 700; }
+  .last-change.flash { animation: lcFlash 0.55s ease-out; }
+  @keyframes lcFlash {
+    from { background: rgba(34, 211, 238, 0.2); border-color: rgba(34, 211, 238, 0.55); }
+    to { background: var(--bg-input); }
+  }
 </style>
 </head>
 <body>
@@ -829,16 +922,25 @@
 
   <section class="canvas-card">
     <div class="canvas-header">
+      <div>
+      <p class="mini-title">العرض <span class="grp-en">View</span></p>
       <div class="mode-switch" role="group" aria-label="وضع التصميم الهندسي">
         <button type="button" class="mode-tab active" id="designOrigBtn" aria-pressed="true">تصميم Note 7 الأصلي</button>
         <button type="button" class="mode-tab" id="designSafeBtn" aria-pressed="false">تباعد بطارية محسّن <bdi dir="ltr">+2mm</bdi></button>
       </div>
       <span class="canvas-hint" id="simClockLabel">الزمن: 00:00 | الحمل: 2.1W</span>
+      </div>
     </div>
 
     <div class="stage-wrap" id="stageWrap">
       <canvas id="simCanvas" role="img" aria-label="مخطط أشعة سينية لهاتف Galaxy Note 7"></canvas>
     </div>
+
+    <p class="last-change" id="lastChangeLine">
+      <span class="lc-key">آخر تغيير</span>
+      <span class="lc-val" id="lastChangeVal">الحرارة: طبيعي</span>
+    </p>
+    <span class="sr-only" id="lastChangeAnnounce" role="status" aria-live="polite" aria-atomic="true"></span>
 
     <div class="heat-scale" role="group" aria-label="مقياس ألوان الحرارة">
       <div class="heat-bar" aria-hidden="true"><i style="--c:#22c55e"></i><i style="--c:#f59e0b"></i><i style="--c:#f97316"></i><i style="--c:#ef4444"></i></div>
@@ -858,6 +960,7 @@
       <div class="callout-desc" id="calloutDesc">نواة ثمانية بدقة 14nm — استجابة حرارية فورية</div>
     </div>
 
+    <div class="comp-head"><span class="panel-title">المكوّنات <span class="grp-en">Components</span></span></div>
     <div class="comp-row" role="group" aria-label="اختيار المكوّن" id="compRow">
       <button type="button" class="comp-chip" data-comp="soc" aria-pressed="true"><span class="dot"></span>المعالج</button>
       <button type="button" class="comp-chip" data-comp="battery" aria-pressed="false"><span class="dot"></span>البطارية</button>
@@ -882,7 +985,8 @@
     </div>
   </section>
 
-  <section class="panel">
+  <section class="panel" aria-labelledby="grpCoreTitle">
+    <h2 class="grp-title" id="grpCoreTitle">التحكم الأساسي <span class="grp-en">Core controls</span></h2>
     <div class="slider-header">
       <span class="panel-title">درجة الحرارة الأساسية</span>
       <span class="slider-readout num" id="sliderReadout" dir="ltr">38 °C</span>
@@ -895,17 +999,10 @@
       <button type="button" class="seg-btn active-on" id="coolOnBtn" aria-pressed="true">نشط</button>
     </div>
 
-    <div class="threshold-box">
-      <span>عتبة الانفجار الحراري للبطارية (Thermal Rupture)</span>
-      <div class="stepper">
-        <button type="button" class="step-btn" id="threshMinus" aria-label="تقليل عتبة الانفجار الحراري">−</button>
-        <strong id="threshVal" class="num" dir="ltr" style="font-family:var(--font-mono);">135 °C</strong>
-        <button type="button" class="step-btn" id="threshPlus" aria-label="زيادة عتبة الانفجار الحراري">+</button>
-      </div>
-    </div>
   </section>
 
-  <section class="panel">
+  <section class="panel" aria-labelledby="grpLoadTitle">
+    <h2 class="grp-title" id="grpLoadTitle">الأحمال والسيناريوهات <span class="grp-en">Loads &amp; scenarios</span></h2>
     <div class="panel-title-row">
       <span class="panel-title">خيارات التشغيل والأحمال (قابلة للدمج)</span>
       <span id="combinedLoadSummary" style="font-family:var(--font-mono);font-size:0.875rem;color:var(--accent-cyan);">إجمالي الحمل: 2.1W (×1.00)</span>
@@ -940,11 +1037,25 @@
     </div>
   </section>
 
-  <section class="panel">
-    <div class="panel-title-row">
-      <span class="panel-title">منحنى الحرارة اللحظي (Sparkline)</span>
-      <button type="button" class="btn" id="toggleDiagBtn" aria-expanded="false" aria-controls="diagBody">📊 لوحة التشخيص والسجل</button>
+  <details class="panel grp">
+    <summary class="grp-title">الحدود والتصميم <span class="grp-en">Thresholds &amp; design</span></summary>
+    <div class="grp-body">
+      <div class="threshold-box">
+        <span>عتبة الانفجار الحراري للبطارية (Thermal Rupture)</span>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="threshMinus" aria-label="تقليل عتبة الانفجار الحراري">−</button>
+          <strong id="threshVal" class="num" dir="ltr" style="font-family:var(--font-mono);">135 °C</strong>
+          <button type="button" class="step-btn" id="threshPlus" aria-label="زيادة عتبة الانفجار الحراري">+</button>
+        </div>
+      </div>
+      <p class="mini-title">وضع التصميم الهندسي من أعلى الصورة (العرض / View)</p>
     </div>
+  </details>
+
+  <details class="panel grp">
+    <summary class="grp-title">التشخيص والسجل <span class="grp-en">Diagnostics &amp; log</span></summary>
+    <div class="grp-body">
+    <div class="panel-title">منحنى الحرارة اللحظي (Sparkline)</div>
 
     <div class="spark-row">
       <canvas id="sparkCanvas"></canvas>
@@ -954,7 +1065,7 @@
       </div>
     </div>
 
-    <div class="diag-body" id="diagBody">
+    <div class="diag-body open" id="diagBody">
       <div class="metrics-grid">
         <div class="metric-item">
           <div class="metric-k">سلامة العازل الداخلي (Separator)</div>
@@ -975,7 +1086,8 @@
       </div>
       <div class="log-list" id="eventLog" role="log" aria-live="polite" aria-label="سجل الأحداث"></div>
     </div>
-  </section>
+    </div>
+  </details>
 </main>
 
 <script>
@@ -1189,6 +1301,27 @@
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
+  }
+
+  // one line under the image: the last change the user made, so nobody has to hunt
+  const lastChangeLine = document.getElementById("lastChangeLine");
+  const lastChangeVal = document.getElementById("lastChangeVal");
+  const lastChangeAnnounce = document.getElementById("lastChangeAnnounce");
+  let lastChangeTimer = 0;
+  function setLastChange(label, detail) {
+    if (!lastChangeVal) return;
+    const text = label + ": " + detail;
+    lastChangeVal.textContent = text;
+    if (lastChangeLine) {
+      lastChangeLine.classList.remove("flash");
+      void lastChangeLine.offsetWidth;
+      lastChangeLine.classList.add("flash");
+    }
+    // announce once the user stops turning the control, so a drag is not read out step by step
+    if (lastChangeAnnounce) {
+      clearTimeout(lastChangeTimer);
+      lastChangeTimer = setTimeout(function () { lastChangeAnnounce.textContent = text; }, 450);
+    }
   }
 
   function computeLoadMetrics() {
@@ -1938,6 +2071,7 @@
   const tempSlider = document.getElementById("tempSlider");
   tempSlider.addEventListener("input", function () {
     state.baseTemp = parseFloat(this.value) || 38;
+    setLastChange("الحرارة", getThermalStatus(state.baseTemp).label + " · " + Math.round(state.baseTemp) + " °C");
     if (state.exploded && state.baseTemp < state.explosionThreshold - 15) {
       state.exploded = false;
       addLog("تم خفض الحرارة وعودة الخلية إلى حالة مستقرة نسبياً.", "info");
@@ -1946,30 +2080,36 @@
 
   document.getElementById("coolOnBtn").addEventListener("click", function () {
     state.coolingOn = true;
+    setLastChange("التبريد", "نشط");
     addLog("تم تفعيل نظام التبريد النشط.", "info");
   });
 
   document.getElementById("coolOffBtn").addEventListener("click", function () {
     state.coolingOn = false;
+    setLastChange("التبريد", "متوقف");
     addLog("تم إيقاف نظام التبريد.", "warn");
   });
 
   document.getElementById("designOrigBtn").addEventListener("click", function () {
     state.safeDesign = false;
+    setLastChange("التصميم", "Note 7 الأصلي");
     addLog("التبديل إلى تصميم Note 7 الأصلي (مساحة تمدد محدودة).", "warn");
   });
 
   document.getElementById("designSafeBtn").addEventListener("click", function () {
     state.safeDesign = true;
+    setLastChange("التصميم", "تباعد محسّن +2mm");
     addLog("التبديل إلى تصميم محسن (+2mm تباعد بطارية لتقليل الضغط).", "info");
   });
 
   document.getElementById("threshMinus").addEventListener("click", function () {
     state.explosionThreshold = Math.max(105, state.explosionThreshold - 5);
+    setLastChange("عتبة الانفجار", Math.round(state.explosionThreshold) + " °C");
   });
 
   document.getElementById("threshPlus").addEventListener("click", function () {
     state.explosionThreshold = Math.min(165, state.explosionThreshold + 5);
+    setLastChange("عتبة الانفجار", Math.round(state.explosionThreshold) + " °C");
   });
 
   const loadConfigs = [
@@ -1987,6 +2127,7 @@
       chip.classList.toggle("enabled", !!el.checked);
       setScenarioPressed(null);
       addLog(`${el.checked ? "تفعيل" : "إيقاف"}: ${cfg.label}`, el.checked ? "warn" : "info");
+      setLastChange("الحمل", cfg.label + (el.checked ? " — مفعّل" : " — موقوف"));
     });
   });
 
@@ -2036,6 +2177,7 @@
         state.separatorIntegrity = Math.min(state.separatorIntegrity, 32);
         applyLoadsState({ charge: true, gaming: true, corner: true, radio: true }, state.explosionThreshold + 6, "هروب حراري / انفجار");
       }
+      setLastChange("السيناريو", btn.textContent.trim());
     });
   });
 
@@ -2058,6 +2200,7 @@
     state.shrapnel = [];
     state.throttleLogged = false;
     addLog("تنفيذ تبريد سريع وتفريغ حراري للبطارية.", "info");
+    setLastChange("تبريد سريع", "28 °C والتبريد نشط");
   });
 
   document.getElementById("pulseBtn").addEventListener("click", function () {
@@ -2066,6 +2209,7 @@
     state.cornerStress = Math.min(100, state.cornerStress + (state.safeDesign ? 12 : 28));
     state.screenShake = Math.max(state.screenShake, 6);
     addLog("إطلاق نبضة إجهاد حرارية وميكانيكية لحظية!", "warn");
+    setLastChange("نبضة إجهاد", "+١٤ °C · إجهاد " + Math.round(state.cornerStress) + "%");
   });
 
   const soundBtn = document.getElementById("soundBtn");
@@ -2073,6 +2217,7 @@
     state.soundEnabled = !state.soundEnabled;
     soundBtn.textContent = state.soundEnabled ? "🔊 الصوت: مفعل" : "🔇 الصوت: متوقف";
     soundBtn.classList.toggle("active", state.soundEnabled);
+    setLastChange("الصوت", state.soundEnabled ? "مفعل" : "متوقف");
     if (state.soundEnabled) ensureAudio();
   });
 
@@ -2098,17 +2243,14 @@
     state.logs = [];
     state.manualPressing = false;
     state.throttleLogged = false;
+    state.soundEnabled = false;
+    soundBtn.textContent = "🔇 الصوت: متوقف";
+    soundBtn.classList.remove("active");
     applyLoadsState({ charge: false, gaming: false, corner: false, radio: false }, 38, "إعادة ضبط كاملة");
     setScenarioPressed(null);
     syncComponentChips();
     renderLogs();
-  });
-
-  const diagBody = document.getElementById("diagBody");
-  const toggleDiagBtn = document.getElementById("toggleDiagBtn");
-  toggleDiagBtn.addEventListener("click", function () {
-    const open = diagBody.classList.toggle("open");
-    toggleDiagBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    setLastChange("إعادة الضبط", "كل الإعدادات رجعت للبداية");
   });
 
   // Canvas pointer interaction: select component dot or press battery area
@@ -2136,6 +2278,7 @@
     if (changed && announce) {
       const comp = COMPONENTS.filter(function (c) { return c.id === id; })[0];
       if (comp) addLog("تحديد المكون: " + comp.fullName, "info");
+      if (comp) setLastChange("المكوّن", comp.shortName);
     }
   }
 
@@ -2200,6 +2343,7 @@
 
   resizeCanvases();
   renderLogs();
+  setLastChange("الحرارة", getThermalStatus(state.displayTemp).label + " · 38 °C");
 
   let lastTs = performance.now();
   function frame(now) {
